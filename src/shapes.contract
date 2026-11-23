@@ -1,0 +1,62 @@
+// exact-emoji: the records the picker reads and sends. Every word a person
+// sees or hears is the app's (`EmojiStrings`) or the emoji table's (an
+// emoji's name): the package has no words of its own.
+
+// One emoji, as `exact-emoji/data`'s `emojiData()` answers it. `search` is
+// its name and keywords in lower case, each word after a space; `skins` its
+// five single-tone forms, light to dark, or none.
+shape Emoji
+  emoji: string
+  name: string
+  group: number
+  search: string
+  skins: string[]
+
+// The picker's data: `emojiData()`'s answer, as the app's resource holds it.
+shape EmojiData
+  source: string
+  emojis: Emoji[]
+
+// What `select` hears: the emoji as drawn (`emoji`, in the chosen tone), the
+// same emoji in its default form (`base`, what recents keep), its name and
+// its group.
+shape EmojiPick
+  emoji: string
+  base: string
+  name: string
+  group: number
+
+// The picker's words, all the app's (a `t("…")` each, so they follow the
+// person's language). `tones` names the six tones in order: default, light,
+// medium-light, medium, medium-dark, dark.
+shape EmojiStrings
+  search: string
+  searchPlaceholder: string
+  categories: string
+  grid: string
+  recents: string
+  smileys: string
+  people: string
+  nature: string
+  food: string
+  travel: string
+  activities: string
+  objects: string
+  symbols: string
+  flags: string
+  skinTone: string
+  tones: string[]
+  noResults: string
+  noRecents: string
+  loading: string
+
+// A row of the virtualized grid: `start` is its first cell's place in the
+// emoji shown, `cells` its emoji.
+shape EmojiRow
+  id: string
+  start: number
+  cells: Emoji[]
+
+shape EmojiViewport
+  prefersReducedMotion: bool
+  width: number

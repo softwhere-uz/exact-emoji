@@ -1,0 +1,129 @@
+// The example's tests: the picker's tabs, search, skin tones, recents kept
+// across a relaunch, the keyboard, and the Arabic strings laid out right to
+// left.
+
+test "a fresh picker opens on smileys, and a tap writes the emoji"
+  size 390x844
+  clock data
+  expect tree has "picker-grid"
+  expect text "last" == "Nothing picked yet"
+  expect tree missing "picker-preview-name"
+  tap "picker-cell-0"
+  expect state message == "😀"
+  expect state recents == ["😀"]
+  expect text "last" == "Last picked: grinning face"
+
+test "a tab shows its group, and recents lists what was picked, newest first"
+  size 390x844
+  clock data
+  tap "picker-tab-4"
+  tap "picker-cell-0"
+  tap "picker-tab-9"
+  tap "picker-cell-0"
+  expect state recents == ["🏁", "🍇"]
+  tap "picker-tab--1"
+  expect tree has "picker-cell-1"
+  expect tree missing "picker-cell-2"
+  tap "picker-cell-1"
+  expect state message == "🍇🏁🍇"
+  expect state recents == ["🍇", "🏁"]
+
+test "recents start empty with the app's hint"
+  size 390x844
+  clock data
+  tap "picker-tab--1"
+  expect text "picker-empty" == "Emoji you pick show up here"
+
+test "search finds by keyword across groups, and says when nothing matches"
+  size 390x844
+  clock data
+  type "picker-search" "pizza"
+  expect tree missing "picker-tabs"
+  tap "picker-cell-0"
+  expect state message == "🍕"
+  type "picker-search" ":thumbs_up:"
+  tap "picker-cell-0"
+  expect state lastName == "thumbs up"
+  type "picker-search" "zzqx"
+  expect text "picker-empty" == "No emoji found"
+
+test "a skin tone draws toned emoji, and recents keep the default form"
+  size 390x844
+  clock data
+  tap "picker-tone"
+  expect tree has "picker-tones"
+  tap "picker-tone-3"
+  expect state tone == 3
+  expect tree missing "picker-tones"
+  type "picker-search" "waving hand"
+  tap "picker-cell-0"
+  expect state message == "👋🏽"
+  expect state recents == ["👋"]
+  type "picker-search" key "Escape"
+  type "picker-search" key "Escape"
+  expect text "picker-search" == ""
+  expect tree has "picker-tabs"
+
+test "recents and the tone survive a relaunch"
+  size 390x844
+  clock data
+  tap "picker-tone"
+  tap "picker-tone-5"
+  tap "picker-cell-1"
+  reload
+  clock data
+  expect state tone == 5
+  expect state recents == ["😃"]
+  expect tree has "picker-cell-0"
+
+test "the keyboard moves through the grid and Enter picks"
+  size 390x844
+  clock data
+  tap "picker-search"
+  type "picker-search" key "ArrowDown"
+  expect text "picker-preview-name" == "grinning face"
+  type "picker-search" key "ArrowRight"
+  expect text "picker-preview-name" == "grinning face with big eyes"
+  type "picker-search" key "ArrowDown"
+  expect text "picker-preview-name" == "upside-down face"
+  type "picker-search" key "Home"
+  expect text "picker-preview-name" == "grinning face"
+  type "picker-search" key "ArrowRight"
+  type "picker-search" key "Enter"
+  expect state message == "😃"
+  type "picker-search" key "Escape"
+  expect tree missing "picker-preview-name"
+
+test "the grid reached with Tab takes the arrows too"
+  size 390x844
+  clock data
+  type "picker-gridbox" key "ArrowRight"
+  expect text "picker-preview-name" == "grinning face"
+  type "picker-gridbox" key "End"
+  type "picker-gridbox" key "Enter"
+  expect state lastName == "ZZZ"
+  type "picker-gridbox" key "PageUp"
+  type "picker-gridbox" key " "
+  expect state recents.0 != "💤"
+  type "picker-gridbox" key "Escape"
+  expect tree missing "picker-preview-name"
+
+test "Arabic lays the picker out right to left, and Right moves back"
+  size 390x844
+  locale "ar"
+  clock data
+  expect text "last" == "لم تختر شيئًا بعد"
+  tap "picker-search"
+  type "picker-search" key "ArrowDown"
+  type "picker-search" key "ArrowLeft"
+  expect text "picker-preview-name" == "grinning face with big eyes"
+  type "picker-search" key "ArrowRight"
+  expect text "picker-preview-name" == "grinning face"
+
+test "a wide window fits more cells to a row"
+  size 1024x768
+  clock data
+  expect tree has "picker-row-0"
+  type "picker-search" key "ArrowDown"
+  type "picker-search" key "ArrowDown"
+  expect text "picker-preview-name" == "melting face"

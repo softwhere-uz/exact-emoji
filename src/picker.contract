@@ -1,0 +1,176 @@
+// exact-emoji: the picker. A search field and the skin tone button, a
+// tablist of the groups (recents first), a virtualized grid of the group's
+// emoji or the search's hits, and a preview of the active emoji's name.
+//
+// The keyboard: from the search field, Down (or Page Down) enters the grid;
+// in the grid, the arrows move by a cell or a row (Left and Right swapped
+// right to left), Page Up and Page Down by four rows, Home and End to the
+// first and last, Enter picks, Escape clears the search and then leaves the
+// grid. The tablist and the tone radios take the host's own arrow keys.
+
+use Emoji, EmojiData, EmojiPick, EmojiStrings, EmojiRow, EmojiViewport from "./shapes.contract"
+use recentsTab, emojiTabs, tabGlyph, groupLabel, toneLabel, toneSwatch, withTone, queryWords, shownEmoji, emojiRows, moveCell from "./rules.contract"
+
+keyframes emojiFade
+  from opacity=0
+
+// The picker. Props:
+// - `id`: the prefix of every testId and cell id inside. The grid is the
+//   list `emoji-grid` (a scroll target is a literal id): one picker a screen.
+// - `data`: `emojiData()`'s answer; `loading` while it is out.
+// - `recents`: the app's recent emoji (`base` of each pick, newest first),
+//   kept where the app keeps it (a root `state … persist`).
+// - `tone`: the skin tone, 0 (default) .. 5; `toneChange` hears the new one.
+// - `strings`: every word the picker shows or says.
+// - `columns`: cells per row, or 0 to fit the window (6 to 10).
+// - `height`: the grid's height in pixels.
+// - `rtl`: the app lays out right to left (Left and Right swap).
+// - `select`: hears an `EmojiPick` for each emoji picked.
+component EmojiPicker
+  props
+    id: string
+    data: EmojiData
+    loading: bool
+    recents: string[]
+    tone: number
+    strings: EmojiStrings
+    columns: number
+    height: number
+    rtl: bool
+    select: action
+    toneChange: action
+  resource screen = exactViewport() as shape EmojiViewport
+  state query = ""
+  state chosenTab = -2
+  state active = -1
+  state tonesOpen = false
+  derive still = screen.prefersReducedMotion
+  derive cols = columns > 0 ? columns : max(6, min(10, floor(screen.width / 48)))
+  derive words = queryWords(query)
+  derive searching = words.length > 0
+  derive tab = chosenTab != -2 ? chosenTab : (recents.length > 0 ? recentsTab() : 0)
+  derive pool = shownEmoji(data.emojis, recents, words, tab)
+  derive rows = loading ? [] : emojiRows(pool, cols)
+  derive shown = active >= 0 and active < pool.length ? active : -1
+  derive cellId = shown >= 0 ? `${id}-cell-${shown}` : ""
+  derive emptyText = searching ? strings.noResults : (tab == recentsTab() ? strings.noRecents : "")
+
+  // Back to the grid's top when what it shows changes; a list with no rows
+  // has no top to move to.
+  action toTop(next: Emoji[])
+    if next.length > 0
+      scrollIntoView("emoji-grid", "0", block="start")
+  action edit(v: string)
+    query = v
+    active = -1
+    toTop(shownEmoji(data.emojis, recents, queryWords(v), tab))
+  action pickTab(g: number)
+    chosenTab = g
+    query = ""
+    active = -1
+    toTop(shownEmoji(data.emojis, recents, [], g))
+  action toggleTones
+    tonesOpen = not tonesOpen
+  action pickTone(t: number)
+    tonesOpen = false
+    toneChange(t)
+  action choose(e: Emoji)
+    // Keep the tab the picker opened on: the first pick would otherwise
+    // fill recents and move the opening choice there under the person.
+    if chosenTab == -2
+      chosenTab = tab
+    select(EmojiPick(emoji=withTone(e, tone), base=e.emoji, name=e.name, group=e.group))
+  action hoverCell(i: number, on: bool)
+    if on
+      active = i
+  action go(next: number)
+    active = next
+    scrollIntoView("emoji-grid", floor(next / cols).toString(), block="nearest")
+  action pickActive
+    match (shown >= 0 ? pool.at(shown) : none)
+      case some(e)
+        choose(e)
+      case none
+        active = -1
+  // A key in the search field: the field keeps its caret keys until the grid
+  // has an active cell.
+  action searchKey(k: string, e: KeyboardEvent)
+    if not e.isComposing
+      if k == "ArrowDown" or k == "ArrowUp" or k == "PageDown" or k == "PageUp" or (shown >= 0 and (k == "ArrowLeft" or k == "ArrowRight" or k == "Home" or k == "End"))
+        let next = moveCell(k, shown, pool.length, cols, rtl)
+        if next >= 0
+          preventDefault()
+          go(next)
+      else if k == "Enter" and shown >= 0
+        preventDefault()
+        pickActive()
+      else if k == "Escape"
+        preventDefault()
+        if shown >= 0
+          active = -1
+        else
+          query = ""
+  // A key on the grid itself (reached with Tab).
+  action gridKey(k: string, e: KeyboardEvent)
+    if k == "Enter" or k == " "
+      if shown >= 0
+        preventDefault()
+        pickActive()
+    else if k == "Escape"
+      if shown >= 0
+        preventDefault()
+        active = -1
+    else
+      let next = moveCell(k, shown, pool.length, cols, rtl)
+      if next >= 0
+        preventDefault()
+        go(next)
+
+  view
+    column gap=8 testId=id
+      row gap=8 align-items="center"
+        input id=`${id}-search` type="search" value=query input=edit key=searchKey placeholder=strings.searchPlaceholder aria-label=strings.search
+          role="combobox" aria-controls="emoji-grid" aria-expanded=true aria-activedescendant=cellId autocomplete="off" enterkeyhint="done" flex=1 min-width=0 testId=`${id}-search`
+        button press=toggleTones aria-label=`${strings.skinTone}: ${toneLabel(strings, tone)}` aria-expanded=tonesOpen aria-controls=`${id}-tones` appearance="none" min-width=44 min-height=44 border-radius=22
+          background-color=(tonesOpen ? "-exact-secondary-fill" : "transparent") testId=`${id}-tone`
+          text toneSwatch(tone) font-size=22 aria-hidden=true
+      if tonesOpen
+        row id=`${id}-tones` role="radiogroup" appearance="none" aria-label=strings.skinTone gap=4 justify-content="flex-end" animation=(still ? "none" : "emojiFade 160ms ease-out both") testId=`${id}-tones`
+          for t in range(6) key=t
+            button role="radio" aria-checked=(t == tone) aria-label=toneLabel(strings, t) press=pickTone(t) appearance="none" min-width=44 min-height=44 border-radius=22
+              background-color=(t == tone ? "-exact-secondary-fill" : "transparent") testId=`${id}-tone-${t}`
+              text toneSwatch(t) font-size=22 aria-hidden=true
+      if not searching
+        row role="tablist" appearance="none" background-color="transparent" aria-label=strings.categories testId=`${id}-tabs`
+          for g in emojiTabs() key=g
+            button role="tab" aria-selected=(g == tab) aria-controls="emoji-grid" aria-label=groupLabel(strings, g) press=pickTab(g) appearance="none" background-color="transparent" flex=1 min-width=0 min-height=44
+              border-bottom-width=2 border-bottom-style="solid" border-bottom-color=(g == tab ? "-exact-label" : "transparent") opacity=(g == tab ? 1 : 0.55) testId=`${id}-tab-${g}`
+              text tabGlyph(g) font-size=20 text-align="center" aria-hidden=true
+      // The grid stays mounted when it has no cells (loading, no hits, no
+      // recents yet), so a scroll back to its top always has a list to move.
+      column role="grid" aria-label=(searching ? strings.grid : groupLabel(strings, tab)) aria-activedescendant=cellId tabindex=0 key=gridKey height=height position="relative" testId=`${id}-gridbox`
+        if loading
+          text strings.loading role="status" padding=16 text-align="center" color="-exact-secondary-label" testId=`${id}-loading`
+        else if pool.length == 0
+          text emptyText role="status" padding=16 text-align="center" color="-exact-secondary-label" testId=`${id}-empty`
+        list id="emoji-grid" virtualized=true appearance="none" flex=1 min-height=0 estimated-item-height=48 testId=`${id}-grid`
+          for r in rows key=r.id
+            row role="row" testId=`${id}-row-${r.id}`
+              for c, j in r.cells key=c.emoji
+                button id=`${id}-cell-${r.start + j}` role="gridcell" aria-label=c.name aria-selected=(r.start + j == shown) tabindex=-1 retainFocus=true
+                  press=choose(c) hover=hoverCell(r.start + j) appearance="none" flex=1 min-width=0 min-height=48 border-radius=10
+                  background-color=(r.start + j == shown ? "-exact-secondary-fill" : "transparent") testId=`${id}-cell-${r.start + j}`
+                  text withTone(c, tone) font-size=28 text-align="center" aria-hidden=true
+              // The last row's empty places keep its cells as wide as the others'.
+              for k in range(cols - r.cells.length) key=k
+                view flex=1 min-width=0 aria-hidden=true
+      // The active emoji, larger, with its name (a screen reader hears the
+      // cell's own name, so this is for the eye only). `at(-1)` is the last
+      // cell, so no active cell is read as none.
+      row gap=8 align-items="center" min-height=36 aria-hidden=true testId=`${id}-preview`
+        match (shown >= 0 ? pool.at(shown) : none)
+          case some(e)
+            text withTone(e, tone) font-size=28
+            text e.name flex=1 min-width=0 font="-exact-subheadline" color="-exact-secondary-label" testId=`${id}-preview-name`
+          case none
+            text "" flex=1

@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "example",
+      "dependencies": {
+        "exact-emoji": "file:vendor/exact-emoji-0.1.0.tgz",
+      },
+    },
+  },
+  "packages": {
+    "exact-emoji": ["exact-emoji@vendor/exact-emoji-0.1.0.tgz", {}, "sha512-WgGLZ/ko0Y30e75wardGzqVNmsI8E0/+/JUNnzxEGY910dFku74XlnLdiiC6G7cAaQF/7oF9YWTupUmVLtOB0A=="],
+  }
+}

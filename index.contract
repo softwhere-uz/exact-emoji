@@ -1,0 +1,9 @@
+// exact-emoji: an emoji picker for Expo Exact in Contract alone, so every
+// host draws it with no native code: group tabs with recents, search by name
+// and keyword, skin tones, keyboard navigation and a virtualized grid. The
+// emoji table and the same rules in JavaScript are `exact-emoji/data`, for
+// app.ts.
+
+use Emoji, EmojiData, EmojiPick, EmojiStrings, EmojiRow from "./src/shapes.contract"
+use recentsTab, emojiTabs, tabGlyph, groupLabel, toneLabel, toneSwatch, withTone, addRecent, queryWords, searchEmoji, recentEmoji, groupEmoji, shownEmoji, emojiRows, moveCell from "./src/rules.contract"
+use EmojiPicker from "./src/picker.contract"

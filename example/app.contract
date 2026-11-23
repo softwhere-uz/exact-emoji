@@ -1,0 +1,41 @@
+// The exact-emoji example: a message the picker writes into, the picker with
+// its recents and skin tone kept across launches (root `persist` state, the
+// core store), and every word from strings/ (English, and Arabic laid out
+// right to left).
+use EmojiPicker, EmojiData, EmojiPick, EmojiStrings, addRecent from "exact-emoji"
+
+routes nav
+  home "/"
+
+component Example
+  resource emoji = emojiData(15) as shape EmojiData
+  state recents: string[] = [] persist
+  state tone = 0 persist
+  state message = ""
+  state lastName = ""
+  derive words = EmojiStrings(search=t("search"), searchPlaceholder=t("searchPlaceholder"), categories=t("categories"), grid=t("grid"), recents=t("recents"), smileys=t("smileys"), people=t("people"), nature=t("nature"), food=t("food"), travel=t("travel"), activities=t("activities"), objects=t("objects"), symbols=t("symbols"), flags=t("flags"), skinTone=t("skinTone"), tones=[t("toneDefault"), t("toneLight"), t("toneMediumLight"), t("toneMedium"), t("toneMediumDark"), t("toneDark")], noResults=t("noResults"), noRecents=t("noRecents"), loading=t("loading"))
+  action picked(p: EmojiPick)
+    recents = addRecent(recents, p.base, 24)
+    message = message + p.emoji
+    lastName = p.name
+  action setTone(next: number)
+    tone = next
+  action editMessage(v: string)
+    message = v
+  action clear
+    message = ""
+    lastName = ""
+  view
+    main testId="root" navigationKey=`${top(nav).id}` width="100%" height="100%"
+      for e in stack(nav) key=e.id
+        column navigationKey=`${e.id}` navigationScroll="content" position="absolute" inset=0 display="flex" flex-direction="column"
+          header display="flex" align-items="center"
+            h1 t("title") flex=1
+            button press=clear disabled=(message == "") testId="clear"
+              text t("clear")
+          scroll id="content" flex=1 min-height=0
+            column gap=12 padding=16 max-width="40rem" width="100%" margin-left="auto" margin-right="auto" box-sizing="border-box"
+              input value=message input=editMessage placeholder=t("messagePlaceholder") aria-label=t("message") testId="message"
+              text (lastName == "" ? t("nothingPicked") : t("lastPicked", name=lastName)) role="status" font="-exact-footnote" color="-exact-secondary-label" testId="last"
+              column padding=8 border-radius=16 background-color="-exact-secondary-background"
+                EmojiPicker(id="picker", data=emoji, loading=not current(emoji), recents=recents, tone=tone, strings=words, columns=0, height=320, rtl=(t("dir") == "rtl"), select=picked, toneChange=setTone)

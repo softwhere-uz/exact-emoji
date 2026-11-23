@@ -1,0 +1,23 @@
+{
+  "host": {
+    "web": {},
+    "android": {},
+    "linux": {}
+  },
+  "deploy": {
+    "store": {
+      "web": "0",
+      "linux": "0"
+    }
+  },
+  "$schema": ".exact/checkout/scripts/app.schema.json",
+  "name": "ExactEmojiExample",
+  "short_name": "ExactEmojiExample",
+  "id": "uz.softwhere.exactemojiexample",
+  "start_url": "/",
+  "display": "standalone",
+  "app": {
+    "id": "uz.softwhere.exactemojiexample",
+    "name": "ExactEmojiExample"
+  }
+}

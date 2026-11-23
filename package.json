@@ -1,0 +1,36 @@
+{
+  "name": "exact-emoji",
+  "version": "0.1.0",
+  "description": "An emoji picker for Expo Exact in pure Contract, so it draws on Android, iOS, macOS, web, Windows and Linux with no native code: group tabs with recents, search by name and keyword (emojibase), skin tones, keyboard navigation and a virtualized grid.",
+  "license": "MIT",
+  "author": "softwhere.uz <kamuranbek1998@gmail.com> (https://github.com/softwhere-uz)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/softwhere-uz/exact-emoji.git"
+  },
+  "homepage": "https://github.com/softwhere-uz/exact-emoji#readme",
+  "bugs": "https://github.com/softwhere-uz/exact-emoji/issues",
+  "keywords": ["exact", "expo-exact", "contract", "emoji", "emoji-picker", "emojibase", "skin-tone", "recents", "picker"],
+  "type": "module",
+  "exports": {
+    ".": "./index.contract",
+    "./data": {
+      "types": "./data/index.d.ts",
+      "default": "./data/index.js"
+    }
+  },
+  "files": [
+    "index.contract",
+    "src/*.contract",
+    "data/index.js",
+    "data/index.d.ts",
+    "data/emojibase.js",
+    "data/LICENSE-emojibase",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "bun test test/"
+  }
+}
