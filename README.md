@@ -41,7 +41,7 @@ The package contains no native code, so the hosts that were not run use the same
 The picker draws emoji as text, so how they look is up to the system's emoji font:
 
 - **Android, iOS and macOS** ship a colour emoji font (Noto Color Emoji, Apple Color Emoji). Nothing to do.
-- **Windows** draws them with Segoe UI Emoji. Windows 11 has colour glyphs up to Emoji 15.0; Windows 10 stops at Emoji 12 and draws flags as two letters (Windows has no flag glyphs at all). Lower `maxVersion` to 12 if you support Windows 10, and consider leaving out the flags tab there.
+- **Windows** draws them with Segoe UI Emoji. Windows 11 has colour glyphs up to Emoji 15.0; Windows 10 stops at Emoji 12 and draws flags as two letters (Windows has no flag glyphs at all). Lower `maxVersion` to 12 if you support Windows 10. The flags tab cannot be hidden in this version.
 - **Linux** needs a colour emoji font installed, usually Noto Color Emoji (`fonts-noto-color-emoji` on Debian and Ubuntu, `google-noto-emoji-color-fonts` on Fedora, `noto-fonts-emoji` on Arch). Without it, emoji show as monochrome outlines or empty boxes. Exact's headless Linux and Windows drives draw in DejaVu Sans, so their screenshots show outlines rather than colour.
 - **The web** uses the browser's and system's font, as above.
 
