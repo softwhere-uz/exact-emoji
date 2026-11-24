@@ -32,9 +32,9 @@ export const DEFAULT_RECENTS_LIMIT = 24;
 const SKIN_TONES = 5;
 
 const PLAIN = /^[a-z0-9 ]*$/;
-const NOT_WORD = /[^\p{L}\p{N}]+/gu;
+const NOT_WORD = /[^\p{L}\p{M}\p{N}]+/gu;
 
-// Lower case, with a space for everything that is not a letter or digit. Most
+// Lower case, with a space for everything that is not a letter, combining mark or digit. Most
 // names are plain already, so the Unicode pass (slow on Hermes) is skipped.
 const normalize = (text) => {
   const lower = String(text).toLowerCase();
@@ -71,7 +71,7 @@ export function emojiData(options = {}) {
 
 /**
  * A query's words as the picker reads them: lower case, split on anything that
- * is not a letter or digit (so ":smile:" is "smile").
+ * is not a letter, combining mark or digit (so ":smile:" is "smile").
  * @param {string} query
  */
 export function queryWords(query) {

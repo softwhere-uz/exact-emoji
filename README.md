@@ -1,6 +1,6 @@
 # exact-emoji
 
-An emoji picker for [Expo Exact](https://github.com/expo/exact), written in Contract alone, with no native code. Every Exact host draws it: Android, iOS, macOS, the web, Windows and Linux.
+An emoji picker for [Expo Exact](https://github.com/expo/exact), written in Contract alone, with no native code, for every Exact host: Android, iOS, macOS, the web, Windows and Linux (see [Platform support](#platform-support) for which have been run).
 
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
@@ -15,9 +15,9 @@ The package has:
 - **Search.** Every word of the query must start a word of the emoji's name or of its emojibase keywords (`lol` finds 😂, `cat` finds 🐱 but not "scatter"). An emoji whose name starts with the whole query comes first. Punctuation counts as a space, so `:thumbs_up:`, `T-shirt` and `man's shoe` work. The tabs hide while a search is on.
 - **Skin tones.** The tone button opens six swatches (default and five tones). Emoji that have skins are drawn in the chosen tone; the others stay as they are. Two-person emoji with mixed tones are not offered.
 - **Recents.** Your app keeps them, in a root `state … persist` (Exact's core store: the page's `localStorage` on the web, `UserDefaults` on Apple, a file on Linux, and so on). `addRecent` puts the newest first, removes duplicates and caps the list. Recents keep each emoji's default form, so they follow the tone the person picks later.
-- **Keyboard.** From the search field, Down or Page Down enters the grid. In the grid, the arrows move by a cell or a row (Left and Right swap in right-to-left layouts), Page Up and Page Down move by four rows, Home and End go to the first and last emoji, Enter picks, and Escape leaves the grid, then clears the search. The grid is also a Tab stop of its own, where Space picks too. The tabs and the tone swatches use the host's own arrow keys.
-- **Performance.** The grid is a virtualized `list`: only the rows on screen are built, so the 1,870-emoji table scrolls smoothly on a phone. Search and grouping are pure Contract `fn`s over the table already in memory, with no data-module round trip per keystroke.
-- **Accessibility.** The search field is a `combobox` that names the active cell with `aria-activedescendant`. The grid is a `grid` of `row`s and `gridcell` buttons, each labelled with the emoji's CLDR name ("grinning face") and marking `aria-selected`. The tabs are a labelled `tablist` of `tab`s with `aria-selected`; the tones are a `radiogroup` of `radio`s with `aria-checked`. The cells, tone button and swatches are at least 44 points each way; the ten tabs are 44 points tall and share the picker's width (34 points each on a 390-point phone). The loading and empty texts are `status` regions.
+- **Keyboard.** From the search field, Down or Page Down enters the grid. In the grid, the arrows move by a cell or a row (Left and Right swap in right-to-left layouts), Page Up and Page Down move by four rows, Home and End go to the first and last emoji, Enter picks, and Escape leaves the grid, then clears the search (with neither to do, it is left to your app). The grid is also a Tab stop of its own, where Space picks too. The tabs and the tone swatches use the host's own arrow keys.
+- **Performance.** The grid is a virtualized `list`: only the rows on screen are built, not all 1,870 emoji. Scrolling has not been measured on a physical phone. Search and grouping are pure Contract `fn`s over the table already in memory, with no data-module round trip per keystroke.
+- **Accessibility.** The search field is a `combobox` that names the active cell with `aria-activedescendant`. The grid is a `grid` of `row`s and `gridcell` buttons, each labelled with the emoji's CLDR name ("grinning face") and marking `aria-selected`. The tabs are a labelled `tablist` of `tab`s with `aria-selected`; the tones are a `radiogroup` of `radio`s with `aria-checked`. The cells, tone button and swatches are at least 44 points each way; the ten tabs are 44 points tall and share the picker's width (34 points each on a 390-point phone). The loading and empty texts are `status` regions. Two limits of Exact today: a virtualized list puts `list` and `listitem` elements between the `grid` and its `row`s, and Contract has no `aria-rowcount`, so a screen reader hears each row's place in the list instead.
 - **Reduced motion.** The only motion is the swatches' 160 ms fade-in, and it is off when the person asks for reduced motion.
 - **Light and dark.** Colours are platform roles (`-exact-secondary-fill`, `-exact-label`, `-exact-secondary-label`), so they follow the scheme.
 - **Right to left.** The layout uses rows and `start`/`end` alignment only, so it mirrors with the app's language. Pass `rtl` so Left and Right swap with it.
@@ -27,9 +27,9 @@ The package has:
 
 | Platform | Status |
 | --- | --- |
-| Web | Run: the example passes `bun exact.mjs verify` (10 tests, light and dark, two widths, accessibility tree, reload, largest text size). |
-| Linux | Run headless: the ten tests pass. Not looked at in a desktop window. |
-| Android | Run on an API 35 emulator: the seven tests that run at a phone's own size pass; light, dark and rotation checked by eye. |
+| Web | Run: the example passes `bun exact.mjs verify` (11 tests, light and dark, two widths, accessibility tree, reload, largest text size). |
+| Linux | Run headless: the eleven tests pass. Not looked at in a desktop window. |
+| Android | Run on an API 35 emulator: the eight tests that run at a phone's own size pass; light, dark and rotation checked by eye. |
 | iOS | Compiled for the simulator; not run. Nothing is iOS-specific. |
 | macOS | Not run: it cannot be run on the Linux machine this release was made on. Nothing is macOS-specific. |
 | Windows | Not run: it cannot be run on the Linux machine this release was made on. Nothing is Windows-specific. |
@@ -45,7 +45,7 @@ The picker draws emoji as text, so how they look is up to the system's emoji fon
 - **Linux** needs a colour emoji font installed, usually Noto Color Emoji (`fonts-noto-color-emoji` on Debian and Ubuntu, `google-noto-emoji-color-fonts` on Fedora, `noto-fonts-emoji` on Arch). Without it, emoji show as monochrome outlines or empty boxes. Exact's headless Linux and Windows drives draw in DejaVu Sans, so their screenshots show outlines rather than colour.
 - **The web** uses the browser's and system's font, as above.
 
-`emojiData()` keeps emoji up to Emoji 15.0 by default (`DEFAULT_MAX_VERSION`), which every current system draws. Newer emoji would show as empty boxes ("tofu") on older systems.
+`emojiData()` keeps emoji up to Emoji 15.0 by default (`DEFAULT_MAX_VERSION`), which current systems draw (apart from the Windows cases above). Newer emoji would show as empty boxes ("tofu") on older systems.
 
 ## Compatibility
 
@@ -57,7 +57,7 @@ Exact has no releases yet, so the package names the commit it was tested on.
 
 ## Installation
 
-The package is not on npm yet. Until it is, pack it and depend on the tarball:
+0.1.0 is not on npm yet (0.0.1 there only reserves the name). Until it is, pack it and depend on the tarball:
 
 ```sh
 git clone https://github.com/softwhere-uz/exact-emoji
@@ -128,7 +128,7 @@ EmojiPicker(id, data, loading, recents, tone, strings, columns, height, rtl, sel
 | `columns` | `number` | Cells per row, or `0` to fit the picker's own width: one per 44 points, from 4 to 10. They follow a rotation or resize. |
 | `height` | `number` | The grid's height in points. The search, tabs and preview add about 150 points above and below it. |
 | `rtl` | `bool` | `true` when your app lays out right to left, so Left and Right swap. The layout itself mirrors without it. |
-| `select` | `action` | Hears an `EmojiPick` for every emoji picked, by tap, click or Enter. |
+| `select` | `action` | Hears an `EmojiPick` for every emoji picked, by tap, click, Enter or (on the grid) Space. |
 | `toneChange` | `action` | Hears the new tone (a `number`, 0 to 5) when the person picks a swatch. Store it and pass it back as `tone`. |
 
 ### Events
@@ -182,7 +182,7 @@ For `app.ts`. Every function is pure: no clock, network or storage.
 | --- | --- |
 | `emojiData({ maxVersion? })` | The picker's `EmojiData`, emoji up to `maxVersion` (default `DEFAULT_MAX_VERSION`, 15), in emojibase order. The same frozen object is returned for the same version. |
 | `searchEmoji(query, { maxVersion?, limit? })` | The same search as the picker's, for a `:smi` completion in a composer. An empty query finds nothing. |
-| `queryWords(query)` | A query's words: lower case, split on anything that is not a letter or digit. |
+| `queryWords(query)` | A query's words: lower case, split on anything that is not a letter, combining mark or digit. |
 | `withTone(emoji, tone)` | The emoji in a tone, as the picker draws it. |
 | `addRecent(recents, emoji, limit?)` | A new recents list (default limit `DEFAULT_RECENTS_LIMIT`, 24). |
 | `EMOJI_GROUPS` | `{ smileys: 0, people: 1, nature: 3, food: 4, travel: 5, activities: 6, objects: 7, symbols: 8, flags: 9 }` |
@@ -198,7 +198,7 @@ Emoji names and keywords come from emojibase's English table. emojibase has tabl
 bun tools/build-data.mjs ./package de
 ```
 
-This rewrites `data/emojibase.js` with the German names and keywords. The picker's own words are always yours, through `EmojiStrings`.
+This rewrites `data/emojibase.js` with the German names and keywords (and changes the search tests' expectations, which are English). The Contract `queryWords` splits a query on spaces and common punctuation only, so check search with a language that writes other marks or no spaces. The picker's own words are always yours, through `EmojiStrings`.
 
 ## Example
 
@@ -216,4 +216,4 @@ bun exact.mjs linux          # or android, ios: a host build
 
 MIT, © softwhere.uz. See [LICENSE](./LICENSE).
 
-The emoji table in `data/emojibase.js` is derived from [emojibase-data](https://emojibase.dev) 18.0.0, MIT, © 2017-2019 Miles Johnson. Its licence is in [data/LICENSE-emojibase](./data/LICENSE-emojibase).
+The emoji table in `data/emojibase.js` is derived from [emojibase-data](https://emojibase.dev) 18.0.0, MIT, © 2017-2019 Miles Johnson. Its licence is in [data/LICENSE-emojibase](./data/LICENSE-emojibase). emojibase takes the names and keywords from [Unicode CLDR](https://cldr.unicode.org), © Unicode, Inc., under the [Unicode License](https://www.unicode.org/license.txt).

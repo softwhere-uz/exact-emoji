@@ -5,8 +5,8 @@
 // The keyboard: from the search field, Down (or Page Down) enters the grid;
 // in the grid, the arrows move by a cell or a row (Left and Right swapped
 // right to left), Page Up and Page Down by four rows, Home and End to the
-// first and last, Enter picks, Escape clears the search and then leaves the
-// grid. The tablist and the tone radios take the host's own arrow keys.
+// first and last, Enter picks, Escape leaves the grid and then clears the
+// search. The tablist and the tone radios take the host's own arrow keys.
 
 use Emoji, EmojiData, EmojiPick, EmojiStrings, EmojiRow, EmojiViewport from "./shapes.contract"
 use recentsTab, emojiTabs, tabGlyph, groupLabel, toneLabel, toneSwatch, withTone, queryWords, shownEmoji, fitColumns, emojiRows, moveCell from "./rules.contract"
@@ -109,11 +109,13 @@ component EmojiPicker
         preventDefault()
         pickActive()
       else if k == "Escape"
-        preventDefault()
+        // With nothing to leave or clear, Escape is the app's (a dialog's).
         if shown >= 0
+          preventDefault()
           active = -1
-        else
-          query = ""
+        else if query != ""
+          preventDefault()
+          edit("")
   // A key on the grid itself (reached with Tab).
   action gridKey(k: string, e: KeyboardEvent)
     if k == "Enter" or k == " "
@@ -124,6 +126,9 @@ component EmojiPicker
       if shown >= 0
         preventDefault()
         active = -1
+      else if query != ""
+        preventDefault()
+        edit("")
     else
       let next = moveCell(k, shown, pool.length, cols, rtl)
       if next >= 0
@@ -134,7 +139,7 @@ component EmojiPicker
     column gap=8 testId=id
       row gap=8 align-items="center"
         input id=`${id}-search` type="search" value=query input=edit key=searchKey placeholder=strings.searchPlaceholder aria-label=strings.search
-          role="combobox" aria-controls="emoji-grid" aria-expanded=true aria-activedescendant=cellId autocomplete="off" enterkeyhint="done" flex=1 min-width=0 testId=`${id}-search`
+          role="combobox" aria-haspopup="grid" aria-controls=`${id}-gridbox` aria-expanded=true aria-activedescendant=cellId autocomplete="off" enterkeyhint="done" flex=1 min-width=0 testId=`${id}-search`
         button press=toggleTones aria-label=`${strings.skinTone}: ${toneLabel(strings, tone)}` aria-expanded=tonesOpen aria-controls=`${id}-tones` appearance="none" min-width=44 min-height=44 border-radius=22
           background-color=(tonesOpen ? "-exact-secondary-fill" : "transparent") testId=`${id}-tone`
           text toneSwatch(tone) font-size=22 aria-hidden=true
@@ -147,12 +152,12 @@ component EmojiPicker
       if not searching
         row role="tablist" appearance="none" background-color="transparent" aria-label=strings.categories testId=`${id}-tabs`
           for g in emojiTabs() key=g
-            button role="tab" aria-selected=(g == tab) aria-controls="emoji-grid" aria-label=groupLabel(strings, g) press=pickTab(g) appearance="none" background-color="transparent" flex=1 min-width=0 min-height=44
+            button role="tab" aria-selected=(g == tab) aria-controls=`${id}-gridbox` aria-label=groupLabel(strings, g) press=pickTab(g) appearance="none" background-color="transparent" flex=1 min-width=0 min-height=44
               border-bottom-width=2 border-bottom-style="solid" border-bottom-color=(g == tab ? "-exact-label" : "transparent") opacity=(g == tab ? 1 : 0.55) testId=`${id}-tab-${g}`
               text tabGlyph(g) font-size=20 text-align="center" aria-hidden=true
       // The grid stays mounted when it has no cells (loading, no hits, no
       // recents yet), so a scroll back to its top always has a list to move.
-      column role="grid" aria-label=(searching ? strings.grid : groupLabel(strings, tab)) aria-activedescendant=cellId tabindex=0 key=gridKey resize=fitGrid height=height position="relative" testId=`${id}-gridbox`
+      column id=`${id}-gridbox` role="grid" aria-label=(searching ? strings.grid : groupLabel(strings, tab)) aria-activedescendant=cellId tabindex=0 key=gridKey resize=fitGrid height=height position="relative" testId=`${id}-gridbox`
         if loading
           text strings.loading role="status" padding=16 text-align="center" color="-exact-secondary-label" testId=`${id}-loading`
         else if pool.length == 0

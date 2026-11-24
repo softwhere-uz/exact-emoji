@@ -31,20 +31,21 @@ All notable changes to this package are recorded here. The format follows
   `withTone`, `addRecent`, `EMOJI_GROUPS`, `DEFAULT_MAX_VERSION` and `DEFAULT_RECENTS_LIMIT`, with types.
 - The emoji table: emojibase-data 18.0.0 (MIT), English, trimmed by `tools/build-data.mjs` to 1,923 emoji in
   142 KB (1,870 up to Emoji 15.0). The script rebuilds it for another emojibase locale.
-- `example/`: an Exact app with English and Arabic strings and ten Contract tests.
+- Escape with nothing to leave or clear is left to the app, so a dialog around the picker still closes.
+- `example/`: an Exact app with English and Arabic strings and eleven Contract tests.
 
 ### Verification
 
 Built and tested against `expo/exact` main at `82be4bdc`.
 
 - Package: `bun test`, 16 tests.
-- Web: `bun exact.mjs verify` in `example/` ends in `verify: clean`: 10 of 10 tests, `check` and the accessibility
+- Web: `bun exact.mjs verify` in `example/` ends in `verify: clean`: 11 of 11 tests, `check` and the accessibility
   tree clean at 390x844 and 1280x900 in light and dark, reload clean, nothing spills at the largest text size. The
   separate `contract verify` step exits 101 on this commit (Exact's own `contract-difftest` crate does not compile).
   Right to left was also looked at in Chrome; the agent's right-to-left screenshot is drawn shifted on this commit,
   though its layout is right.
-- Linux: the host builds, and 10 of 10 tests pass headless.
-- Android: API 35 emulator (x86_64), 7 of 7 tests that run at the phone's size, six times over. An earlier run failed
+- Linux: the host builds, and 11 of 11 tests pass headless.
+- Android: API 35 emulator (x86_64), 8 of 8 tests that run at the phone's size, twice over. An earlier run failed
   "recents and the tone survive a relaunch" once, and did not repeat.
-- iOS: compiled for the simulator on Linux (before the last change, which only touched `data/index.js`), not run.
+- iOS: compiled for the simulator on Linux (before the last changes: Escape and the combobox attributes in the picker, word splitting in `data/index.js`), not run.
 - macOS and Windows: not built or run.

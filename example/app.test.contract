@@ -95,6 +95,18 @@ test "the keyboard moves through the grid and Enter picks"
   type "picker-search" key "Escape"
   expect tree missing "picker-preview-name"
 
+test "Escape in the grid leaves it, then clears the search"
+  clock data
+  type "picker-search" "pizza"
+  type "picker-gridbox" key "ArrowDown"
+  expect text "picker-preview-name" == "pizza"
+  type "picker-gridbox" key "Escape"
+  expect tree missing "picker-preview-name"
+  expect tree missing "picker-tabs"
+  type "picker-gridbox" key "Escape"
+  expect tree has "picker-tabs"
+  expect text "picker-search" == ""
+
 test "the grid reached with Tab takes the arrows too"
   clock data
   type "picker-gridbox" key "ArrowRight"

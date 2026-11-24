@@ -67,6 +67,7 @@ describe('queryWords', () => {
     expect(queryWords(':Thumbs_Up:')).toEqual(['thumbs', 'up']);
     expect(queryWords('  red   heart ')).toEqual(['red', 'heart']);
     expect(queryWords('')).toEqual([]);
+    expect(queryWords('हिन्दी')).toEqual(['हिन्दी']); // combining marks stay in their word
   });
 });
 

@@ -20,7 +20,7 @@ const pkg = JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8'));
 const rows = JSON.parse(readFileSync(resolve(dir, locale, 'data.json'), 'utf8'));
 
 const COMPONENT_GROUP = 2;
-const words = (text) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const words = (text) => text.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
 
 // One skin per tone 1..5, in order; mixed-tone pairs (two people) are left out.
 const singleToneSkins = (skins) => {
