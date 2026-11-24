@@ -2,7 +2,8 @@
   "host": {
     "web": {},
     "android": {},
-    "linux": {}
+    "linux": {},
+    "ios": {}
   },
   "deploy": {
     "store": {

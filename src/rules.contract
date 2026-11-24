@@ -29,16 +29,17 @@ fn withTone(e: Emoji, tone: number): string = (tone >= 1 and tone <= 5 and e.ski
 // Recents with `emoji` first, an earlier copy dropped, at most `limit`.
 fn addRecent(recents: string[], emoji: string, limit: number): string[] = [emoji].concat(recents.filter(r => r != emoji)).slice(0, max(1, limit))
 
-// A query's words: lower case, split on spaces, with `:` `,` `_` read as
-// spaces (so ":thumbs_up:" is "thumbs up").
-fn queryWords(q: string): string[] = q.toLowerCase().replaceAll(":", " ").replaceAll(",", " ").replaceAll("_", " ").split(" ").filter(w => w != "")
+// A query's words: lower case, split on spaces and on the punctuation emoji
+// names hold (so ":thumbs_up:" is "thumbs up" and "T-shirt" is "t shirt", as
+// the table's own `search` words are split).
+fn queryWords(q: string): string[] = q.toLowerCase().replaceAll(":", " ").replaceAll(",", " ").replaceAll("_", " ").replaceAll("-", " ").replaceAll("–", " ").replaceAll("'", " ").replaceAll("’", " ").replaceAll(".", " ").replaceAll("!", " ").replaceAll("?", " ").replaceAll("&", " ").replaceAll("(", " ").replaceAll(")", " ").replaceAll("“", " ").replaceAll("”", " ").replaceAll("/", " ").replaceAll("#", " ").replaceAll("*", " ").split(" ").filter(w => w != "")
 
 // Whether every word starts a word of the emoji's name or keywords.
 fn matchesWords(e: Emoji, words: string[]): bool = words.filter(w => not e.search.includes(` ${w}`)).length == 0
 
 // The emoji every word finds, those whose name starts with the whole query
 // first, else in table order.
-fn searchEmoji(all: Emoji[], words: string[]): Emoji[] = words.length == 0 ? [] : sortBy(all.filter(e => matchesWords(e, words)), e => (e.name.toLowerCase().startsWith(words.join(" ")) ? 0 : 1))
+fn searchEmoji(all: Emoji[], words: string[]): Emoji[] = words.length == 0 ? [] : sortBy(all.filter(e => matchesWords(e, words)), e => (e.search.startsWith(` ${words.join(" ")}`) ? 0 : 1))
 
 // The recents' emoji, newest first; one the table lacks is left out.
 fn recentEmoji(all: Emoji[], recents: string[]): Emoji[] = sortBy(all.filter(e => recents.includes(e.emoji)), e => recents.indexOf(e.emoji))
@@ -50,8 +51,11 @@ fn groupEmoji(all: Emoji[], g: number): Emoji[] = all.filter(e => e.group == g)
 // tab's (recents, or a group's).
 fn shownEmoji(all: Emoji[], recents: string[], words: string[], tab: number): Emoji[] = words.length > 0 ? searchEmoji(all, words) : (tab == recentsTab() ? recentEmoji(all, recents) : groupEmoji(all, tab))
 
+// The columns a grid this wide fits: one per 44 points, 4 to 10.
+fn fitColumns(width: number): number = max(4, min(10, floor(width / 44)))
+
 // The grid's rows of `cols` cells each.
-fn emojiRows(pool: Emoji[], cols: number): EmojiRow[] = range(ceil(pool.length / max(1, cols))).map(r => EmojiRow(id=r.toString(), start=r * max(1, cols), cells=pool.slice(r * max(1, cols), (r + 1) * max(1, cols))))
+fn emojiRows(pool: Emoji[], cols: number): EmojiRow[] = range(ceil(pool.length / max(1, cols))).map(r => EmojiRow(id=r.toString(), start=r * max(1, cols), cells=pool.slice(r * max(1, cols), (r + 1) * max(1, cols)), pad=max(0, (r + 1) * max(1, cols) - pool.length)))
 
 // The cell a key moves to from `at` in a grid of `n` cells, `cols` wide;
 // -1 for a key that moves nothing. Left and Right swap right to left.

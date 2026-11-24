@@ -31,19 +31,26 @@ export const DEFAULT_RECENTS_LIMIT = 24;
 
 const SKIN_TONES = 5;
 
-const words = (text) =>
-  String(text)
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
+const PLAIN = /^[a-z0-9 ]*$/;
+const NOT_WORD = /[^\p{L}\p{N}]+/gu;
+
+// Lower case, with a space for everything that is not a letter or digit. Most
+// names are plain already, so the Unicode pass (slow on Hermes) is skipped.
+const normalize = (text) => {
+  const lower = String(text).toLowerCase();
+  return PLAIN.test(lower) ? lower : lower.replace(NOT_WORD, ' ').trim();
+};
+
+const NO_SKINS = Object.freeze([]);
 
 const toEmoji = ([emoji, name, group, extra, , skins]) => ({
   emoji,
   name,
   group,
   // A leading space before every word, so " smi" finds a word that starts "smi".
-  search: ` ${[...new Set([...words(name), ...words(extra)])].join(' ')}`,
-  skins: skins ? skins.split(' ') : [],
+  // `extra` is words already (tools/build-data.mjs).
+  search: extra ? ` ${normalize(name)} ${extra}` : ` ${normalize(name)}`,
+  skins: skins ? skins.split(' ') : NO_SKINS,
 });
 
 const cache = new Map();
@@ -68,7 +75,7 @@ export function emojiData(options = {}) {
  * @param {string} query
  */
 export function queryWords(query) {
-  return words(query ?? '');
+  return normalize(query ?? '').split(' ').filter(Boolean);
 }
 
 /**
@@ -83,9 +90,9 @@ export function searchEmoji(query, options = {}) {
   if (want.length === 0) return [];
   const limit = Number.isFinite(options.limit) && options.limit > 0 ? options.limit : Infinity;
   const hits = emojiData(options).emojis.filter((e) => want.every((w) => e.search.includes(` ${w}`)));
-  const phrase = want.join(' ');
-  const first = hits.filter((e) => e.name.toLowerCase().startsWith(phrase));
-  const rest = hits.filter((e) => !e.name.toLowerCase().startsWith(phrase));
+  const phrase = ` ${want.join(' ')}`;
+  const first = hits.filter((e) => e.search.startsWith(phrase));
+  const rest = hits.filter((e) => !e.search.startsWith(phrase));
   return [...first, ...rest].slice(0, limit);
 }
 

@@ -9,7 +9,7 @@
 // grid. The tablist and the tone radios take the host's own arrow keys.
 
 use Emoji, EmojiData, EmojiPick, EmojiStrings, EmojiRow, EmojiViewport from "./shapes.contract"
-use recentsTab, emojiTabs, tabGlyph, groupLabel, toneLabel, toneSwatch, withTone, queryWords, shownEmoji, emojiRows, moveCell from "./rules.contract"
+use recentsTab, emojiTabs, tabGlyph, groupLabel, toneLabel, toneSwatch, withTone, queryWords, shownEmoji, fitColumns, emojiRows, moveCell from "./rules.contract"
 
 keyframes emojiFade
   from opacity=0
@@ -22,7 +22,7 @@ keyframes emojiFade
 //   kept where the app keeps it (a root `state … persist`).
 // - `tone`: the skin tone, 0 (default) .. 5; `toneChange` hears the new one.
 // - `strings`: every word the picker shows or says.
-// - `columns`: cells per row, or 0 to fit the window (6 to 10).
+// - `columns`: cells per row, or 0 to fit the picker's own width (4 to 10).
 // - `height`: the grid's height in pixels.
 // - `rtl`: the app lays out right to left (Left and Right swap).
 // - `select`: hears an `EmojiPick` for each emoji picked.
@@ -44,8 +44,10 @@ component EmojiPicker
   state chosenTab = -2
   state active = -1
   state tonesOpen = false
+  state gridWidth = 0
   derive still = screen.prefersReducedMotion
-  derive cols = columns > 0 ? columns : max(6, min(10, floor(screen.width / 48)))
+  // Until the first layout says the grid's width, the window's is a guess.
+  derive cols = columns > 0 ? columns : fitColumns(gridWidth > 0 ? gridWidth : screen.width - 48)
   derive words = queryWords(query)
   derive searching = words.length > 0
   derive tab = chosenTab != -2 ? chosenTab : (recents.length > 0 ? recentsTab() : 0)
@@ -60,6 +62,8 @@ component EmojiPicker
   action toTop(next: Emoji[])
     if next.length > 0
       scrollIntoView("emoji-grid", "0", block="start")
+  action fitGrid(w: number, h: number)
+    gridWidth = w
   action edit(v: string)
     query = v
     active = -1
@@ -148,7 +152,7 @@ component EmojiPicker
               text tabGlyph(g) font-size=20 text-align="center" aria-hidden=true
       // The grid stays mounted when it has no cells (loading, no hits, no
       // recents yet), so a scroll back to its top always has a list to move.
-      column role="grid" aria-label=(searching ? strings.grid : groupLabel(strings, tab)) aria-activedescendant=cellId tabindex=0 key=gridKey height=height position="relative" testId=`${id}-gridbox`
+      column role="grid" aria-label=(searching ? strings.grid : groupLabel(strings, tab)) aria-activedescendant=cellId tabindex=0 key=gridKey resize=fitGrid height=height position="relative" testId=`${id}-gridbox`
         if loading
           text strings.loading role="status" padding=16 text-align="center" color="-exact-secondary-label" testId=`${id}-loading`
         else if pool.length == 0
@@ -162,7 +166,7 @@ component EmojiPicker
                   background-color=(r.start + j == shown ? "-exact-secondary-fill" : "transparent") testId=`${id}-cell-${r.start + j}`
                   text withTone(c, tone) font-size=28 text-align="center" aria-hidden=true
               // The last row's empty places keep its cells as wide as the others'.
-              for k in range(cols - r.cells.length) key=k
+              for k in range(r.pad) key=k
                 view flex=1 min-width=0 aria-hidden=true
       // The active emoji, larger, with its name (a screen reader hears the
       // cell's own name, so this is for the eye only). `at(-1)` is the last

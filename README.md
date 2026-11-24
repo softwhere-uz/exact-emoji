@@ -12,12 +12,12 @@ The package has:
 ## Features
 
 - **Tabs.** Recently used first, then smileys and emotion, people and body, animals and nature, food and drink, travel and places, activities, objects, symbols and flags. The picker opens on recents when there are any, else on smileys, and keeps that tab when the first pick fills recents.
-- **Search.** Every word of the query must start a word of the emoji's name or of its emojibase keywords (`lol` finds 😂, `cat` finds 🐱 but not "scatter"). An emoji whose name starts with the whole query comes first. `:`, `,` and `_` count as spaces, so `:thumbs_up:` works. The tabs hide while a search is on.
+- **Search.** Every word of the query must start a word of the emoji's name or of its emojibase keywords (`lol` finds 😂, `cat` finds 🐱 but not "scatter"). An emoji whose name starts with the whole query comes first. Punctuation counts as a space, so `:thumbs_up:`, `T-shirt` and `man's shoe` work. The tabs hide while a search is on.
 - **Skin tones.** The tone button opens six swatches (default and five tones). Emoji that have skins are drawn in the chosen tone; the others stay as they are. Two-person emoji with mixed tones are not offered.
 - **Recents.** Your app keeps them, in a root `state … persist` (Exact's core store: the page's `localStorage` on the web, `UserDefaults` on Apple, a file on Linux, and so on). `addRecent` puts the newest first, removes duplicates and caps the list. Recents keep each emoji's default form, so they follow the tone the person picks later.
 - **Keyboard.** From the search field, Down or Page Down enters the grid. In the grid, the arrows move by a cell or a row (Left and Right swap in right-to-left layouts), Page Up and Page Down move by four rows, Home and End go to the first and last emoji, Enter picks, and Escape leaves the grid, then clears the search. The grid is also a Tab stop of its own, where Space picks too. The tabs and the tone swatches use the host's own arrow keys.
 - **Performance.** The grid is a virtualized `list`: only the rows on screen are built, so the 1,870-emoji table scrolls smoothly on a phone. Search and grouping are pure Contract `fn`s over the table already in memory, with no data-module round trip per keystroke.
-- **Accessibility.** The search field is a `combobox` that names the active cell with `aria-activedescendant`. The grid is a `grid` of `row`s and `gridcell` buttons, each labelled with the emoji's CLDR name ("grinning face") and marking `aria-selected`. The tabs are a labelled `tablist` of `tab`s with `aria-selected`; the tones are a `radiogroup` of `radio`s with `aria-checked`. Every target is at least 44 points. The loading and empty texts are `status` regions.
+- **Accessibility.** The search field is a `combobox` that names the active cell with `aria-activedescendant`. The grid is a `grid` of `row`s and `gridcell` buttons, each labelled with the emoji's CLDR name ("grinning face") and marking `aria-selected`. The tabs are a labelled `tablist` of `tab`s with `aria-selected`; the tones are a `radiogroup` of `radio`s with `aria-checked`. The cells, tone button and swatches are at least 44 points each way; the ten tabs are 44 points tall and share the picker's width (34 points each on a 390-point phone). The loading and empty texts are `status` regions.
 - **Reduced motion.** The only motion is the swatches' 160 ms fade-in, and it is off when the person asks for reduced motion.
 - **Light and dark.** Colours are platform roles (`-exact-secondary-fill`, `-exact-label`, `-exact-secondary-label`), so they follow the scheme.
 - **Right to left.** The layout uses rows and `start`/`end` alignment only, so it mirrors with the app's language. Pass `rtl` so Left and Right swap with it.
@@ -28,9 +28,9 @@ The package has:
 | Platform | Status |
 | --- | --- |
 | Web | Run: the example passes `bun exact.mjs verify` (10 tests, light and dark, two widths, accessibility tree, reload, largest text size). |
-| Linux | See "Verification" in CHANGELOG.md for this release's Linux run. |
-| Android | See "Verification" in CHANGELOG.md for this release's Android run. |
-| iOS | Not run for 0.1.0. Nothing is iOS-specific. |
+| Linux | Run headless: the ten tests pass. Not looked at in a desktop window. |
+| Android | Run on an API 35 emulator: the seven tests that run at a phone's own size pass; light, dark and rotation checked by eye. |
+| iOS | Compiled for the simulator; not run. Nothing is iOS-specific. |
 | macOS | Not run: it cannot be run on the Linux machine this release was made on. Nothing is macOS-specific. |
 | Windows | Not run: it cannot be run on the Linux machine this release was made on. Nothing is Windows-specific. |
 
@@ -125,7 +125,7 @@ EmojiPicker(id, data, loading, recents, tone, strings, columns, height, rtl, sel
 | `recents` | `string[]` | Your recent emoji (each pick's `base`), newest first. One the table lacks is skipped. |
 | `tone` | `number` | The skin tone: 0 is the default (yellow), 1 to 5 are light to dark. |
 | `strings` | `EmojiStrings` | Every word the picker shows or says (below). |
-| `columns` | `number` | Cells per row, or `0` to fit the window: one per 48 points of its width, from 6 to 10. |
+| `columns` | `number` | Cells per row, or `0` to fit the picker's own width: one per 44 points, from 4 to 10. They follow a rotation or resize. |
 | `height` | `number` | The grid's height in points. The search, tabs and preview add about 150 points above and below it. |
 | `rtl` | `bool` | `true` when your app lays out right to left, so Left and Right swap. The layout itself mirrors without it. |
 | `select` | `action` | Hears an `EmojiPick` for every emoji picked, by tap, click or Enter. |
@@ -150,7 +150,7 @@ With `id="picker"`: `picker` (the whole picker), `picker-search`, `picker-tone` 
 | `EmojiData` | `source` (`"emojibase-data 18.0.0 (en)"`), `emojis: Emoji[]` |
 | `EmojiPick` | `emoji` (as drawn, in the tone), `base` (default form: what recents keep), `name`, `group` |
 | `EmojiStrings` | `search` (the field's label), `searchPlaceholder`, `categories` (the tablist's label), `grid` (the grid's label while searching), `recents`, `smileys`, `people`, `nature`, `food`, `travel`, `activities`, `objects`, `symbols`, `flags` (the tabs' and grid's labels), `skinTone` (the tone button's and swatches' label), `tones` (six names: default, light, medium-light, medium, medium-dark, dark), `noResults`, `noRecents` (the empty recents tab's hint), `loading` |
-| `EmojiRow` | `id`, `start` (its first cell's place), `cells: Emoji[]`: one row of the grid |
+| `EmojiRow` | `id`, `start` (its first cell's place), `cells: Emoji[]`, `pad` (empty places in the last row): one row of the grid |
 
 Group numbers are emojibase's: 0 smileys and emotion, 1 people and body, 3 animals and nature, 4 food and drink, 5 travel and places, 6 activities, 7 objects, 8 symbols, 9 flags. Recents is tab `-1`. Group 2 (skin tone and hair components) is not in the table.
 
@@ -167,6 +167,7 @@ All are exported from `"exact-emoji"`, for an app that builds its own picker or 
 | `recentEmoji(all, recents)` | `Emoji[]`: the recents' emoji, newest first |
 | `groupEmoji(all, group)` | `Emoji[]`: one group's emoji |
 | `shownEmoji(all, recents, words, tab)` | `Emoji[]`: what the picker shows for a query and tab |
+| `fitColumns(width)` | `number`: the columns a grid this wide fits, 4 to 10 |
 | `emojiRows(pool, cols)` | `EmojiRow[]`: the grid's rows |
 | `moveCell(key, at, n, cols, rtl)` | `number`: the cell a key moves to, or `-1` |
 | `emojiTabs()`, `recentsTab()` | the tabs in order; `-1` |
@@ -208,6 +209,7 @@ bun tools/pack-package.mjs   # after every edit to the package
 bun exact.mjs test web       # the picker's tests
 bun exact.mjs verify         # tests plus light and dark, two widths, accessibility, reload, large text
 bun exact.mjs web            # a live URL
+bun exact.mjs linux          # or android, ios: a host build
 ```
 
 ## License

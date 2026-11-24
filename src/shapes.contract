@@ -51,11 +51,12 @@ shape EmojiStrings
   loading: string
 
 // A row of the virtualized grid: `start` is its first cell's place in the
-// emoji shown, `cells` its emoji.
+// emoji shown, `cells` its emoji, `pad` the places left empty in the last row.
 shape EmojiRow
   id: string
   start: number
   cells: Emoji[]
+  pad: number
 
 shape EmojiViewport
   prefersReducedMotion: bool

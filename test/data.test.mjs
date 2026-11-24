@@ -89,6 +89,12 @@ describe('searchEmoji', () => {
     expect(searchEmoji('thumbs up')[0].name).toBe('thumbs up');
   });
 
+  test('finds a hyphenated or quoted name as it is written', () => {
+    expect(searchEmoji('T-shirt')[0].name).toBe('t-shirt');
+    expect(searchEmoji('upside-down')[0].name).toBe('upside-down face');
+    expect(searchEmoji("man's shoe")[0].name).toBe('man’s shoe');
+  });
+
   test('an empty query finds nothing, and limit cuts the list', () => {
     expect(searchEmoji('')).toEqual([]);
     expect(searchEmoji('face', { limit: 3 })).toHaveLength(3);
