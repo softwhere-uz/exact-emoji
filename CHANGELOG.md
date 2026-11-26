@@ -36,16 +36,18 @@ All notable changes to this package are recorded here. The format follows
 
 ### Verification
 
-Built and tested against `expo/exact` main at `82be4bdc`.
+Built and tested against `expo/exact` main at `e2a98fb3` (first made on `82be4bdc`; the move needed no change to the
+package or the example's Contract).
 
 - Package: `bun test`, 16 tests.
 - Web: `bun exact.mjs verify` in `example/` ends in `verify: clean`: 11 of 11 tests, `check` and the accessibility
-  tree clean at 390x844 and 1280x900 in light and dark, reload clean, nothing spills at the largest text size. The
-  separate `contract verify` step exits 101 on this commit (Exact's own `contract-difftest` crate does not compile).
-  Right to left was also looked at in Chrome; the agent's right-to-left screenshot is drawn shifted on this commit,
-  though its layout is right.
+  tree clean at 390x844 and 1280x900 in light and dark, reload clean, nothing spills at the largest text size, and
+  the `contract verify` step now runs to the end with no findings. The agent's right-to-left screenshot is still drawn
+  shifted on this commit, though `check` finds nothing out of place at that test's end.
 - Linux: the host builds, and 11 of 11 tests pass headless.
-- Android: API 35 emulator (x86_64), 8 of 8 tests that run at the phone's size, twice over. An earlier run failed
-  "recents and the tone survive a relaunch" once, and did not repeat.
-- iOS: compiled for the simulator on Linux (before the last changes: Escape and the combobox attributes in the picker, word splitting in `data/index.js`), not run.
+- Android: API 35 emulator (x86_64), 11 of 11 tests headless on the second of two runs; the first failed "recents and
+  the tone survive a relaunch" (both read empty after the relaunch), as once before on `82be4bdc`. The app itself, driven
+  across separate launches, kept recents and the tone each time. Light, dark, Arabic in light and dark, landscape, a
+  tone, a pick and a search were looked at in screenshots.
+- iOS: compiled for the simulator on Linux, not run.
 - macOS and Windows: not built or run.

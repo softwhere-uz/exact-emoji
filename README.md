@@ -29,8 +29,8 @@ The package has:
 | --- | --- |
 | Web | Run: the example passes `bun exact.mjs verify` (11 tests, light and dark, two widths, accessibility tree, reload, largest text size). |
 | Linux | Run headless: the eleven tests pass. Not looked at in a desktop window. |
-| Android | Run on an API 35 emulator: the eight tests that run at a phone's own size pass; light, dark and rotation checked by eye. |
-| iOS | Compiled for the simulator; not run. Nothing is iOS-specific. |
+| Android | Run on an API 35 emulator: the eleven tests pass headless; the app itself was driven in light, dark, Arabic (right to left, light and dark), landscape, a tone, a pick and a search, with recents and the tone kept from one launch to the next. No phone. |
+| iOS | Compiled for the simulator on Linux; not run. Nothing is iOS-specific. |
 | macOS | Not run: it cannot be run on the Linux machine this release was made on. Nothing is macOS-specific. |
 | Windows | Not run: it cannot be run on the Linux machine this release was made on. Nothing is Windows-specific. |
 
@@ -51,7 +51,7 @@ The picker draws emoji as text, so how they look is up to the system's emoji fon
 
 | exact-emoji | Exact |
 | --- | --- |
-| 0.1.0 | Built and tested against `expo/exact` main at `82be4bdc` (November 2026). |
+| 0.1.0 | Built and tested against `expo/exact` main at `e2a98fb3` (November 2026). |
 
 Exact has no releases yet, so the package names the commit it was tested on.
 
