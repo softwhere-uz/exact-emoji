@@ -10,6 +10,6 @@
     },
   },
   "packages": {
-    "exact-emoji": ["exact-emoji@vendor/exact-emoji-0.1.0.tgz", {}, "sha512-B8HCbDQM6UmHu+FRQmzueZpjbIgjZ0iGbJasEN6cnhrf3DMsu/79kPMXozh2WYh5fY/RKKZuC9CKKAje4AZpKg=="],
+    "exact-emoji": ["exact-emoji@vendor/exact-emoji-0.1.0.tgz", {}, "sha512-mRqayZ/NJSdGily/s6QU/eTgPLwydlIa7D14mnw7OTe97t0bobTOrJAQivtzEKLVCgtH7hrTPsEFFa92uywAFA=="],
   }
 }

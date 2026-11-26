@@ -29,7 +29,7 @@ The package has:
 | --- | --- |
 | Web | Run: the example passes `bun exact.mjs verify` (11 tests, light and dark, two widths, accessibility tree, reload, largest text size). |
 | Linux | Run headless: the eleven tests pass. Not looked at in a desktop window. |
-| Android | Run on an API 35 emulator: the eleven tests pass headless; the app itself was driven in light, dark, Arabic (right to left, light and dark), landscape, a tone, a pick and a search, with recents and the tone kept from one launch to the next. No phone. |
+| Android | Run on an API 35 emulator: the eleven tests pass headless (in one of two runs, "recents and the tone survive a relaunch" failed once; see the CHANGELOG); the app itself was driven in light, dark, Arabic (right to left, light and dark), landscape, a tone, a pick and a search, with recents and the tone kept from one launch to the next. No phone. |
 | iOS | Compiled for the simulator on Linux; not run. Nothing is iOS-specific. |
 | macOS | Not run: it cannot be run on the Linux machine this release was made on. Nothing is macOS-specific. |
 | Windows | Not run: it cannot be run on the Linux machine this release was made on. Nothing is Windows-specific. |
