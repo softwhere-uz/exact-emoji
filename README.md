@@ -25,16 +25,25 @@ The package has:
 
 ## Platform support
 
+Tested with the example on Exact `f7788c9e6` (`expo/exact` main, 2026-12-04):
+
 | Platform | Status |
 | --- | --- |
-| Web | Run: the example passes `bun exact.mjs verify` (11 tests, light and dark, two widths, accessibility tree, reload, largest text size). |
-| Linux | Run headless: the eleven tests pass. Not looked at in a desktop window. |
-| Android | Run on an API 35 emulator: the eleven tests pass headless (in one of two runs, "recents and the tone survive a relaunch" failed once; see the CHANGELOG); the app itself was driven in light, dark, Arabic (right to left, light and dark), landscape, a tone, a pick and a search, with recents and the tone kept from one launch to the next. No phone. |
-| iOS | Compiled for the simulator on Linux; not run. Nothing is iOS-specific. |
-| macOS | Not run: it cannot be run on the Linux machine this release was made on. Nothing is macOS-specific. |
-| Windows | Not run: it cannot be run on the Linux machine this release was made on. Nothing is Windows-specific. |
+| iOS | **Run on an iPhone 12 (iOS 27.2.1)**, a development build made on Linux, driven through XCUITest: two picks wrote 😂😁 into the message and named the last one; the medium-dark tone redrew the people tab in that tone; a search for `cat` listed the cat faces; after the app was killed and relaunched, it opened on Recently used with both picks and kept the tone. |
+| Android | **Run on an API 35 emulator (x86_64)**, driven by hand through adb: a pick wrote 😂 and named it; the tone swatches opened and the dark tone redrew the people tab; after a force-stop and relaunch the picker opened on Recently used with the pick and kept the tone. Exact's own `test android` was not run: from WSL it could not drive this emulator, which runs on the Windows side. |
+| Web | Run: the example passes `bun exact.mjs verify` (11 tests, light and dark, two widths, accessibility tree, reload, relaunch, largest text size, `contract verify`). |
+| Linux | Run headless: the host builds and the eleven tests pass. Not looked at in a desktop window. |
+| macOS, Windows | Not built, not run. Nothing is specific to them. |
 
 The package contains no native code, so the hosts that were not run use the same Contract as those that were.
+
+| iPhone: a tone | iPhone: search | Android: a tone | Android: after a relaunch |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/ios-tone.png" width="200"> | <img src="docs/screenshots/ios-search.png" width="200"> | <img src="docs/screenshots/android-tone.png" width="200"> | <img src="docs/screenshots/android-relaunch.png" width="200"> |
+
+| Web | Linux (headless, no colour emoji font) |
+| --- | --- |
+| <img src="docs/screenshots/web-tone.png" width="200"> | <img src="docs/screenshots/linux.png" width="200"> |
 
 ### Colour emoji fonts on Windows and Linux
 
@@ -51,21 +60,11 @@ The picker draws emoji as text, so how they look is up to the system's emoji fon
 
 | exact-emoji | Exact |
 | --- | --- |
-| 0.1.0 | Built and tested against `expo/exact` main at `e2a98fb3` (November 2026). |
+| 0.1.0 | Built and tested against `expo/exact` main at `f7788c9e6` (December 2026). Written on `82be4bdc`; the moves to `e2a98fb3` and `f7788c9e6` needed no change to the package. |
 
 Exact has no releases yet, so the package names the commit it was tested on.
 
 ## Installation
-
-0.1.0 is not on npm yet (0.0.1 there only reserves the name). Until it is, pack it and depend on the tarball:
-
-```sh
-git clone https://github.com/softwhere-uz/exact-emoji
-cd exact-emoji && bun pm pack --destination ../my-app/vendor
-cd ../my-app && bun add ./vendor/exact-emoji-0.1.0.tgz
-```
-
-Once it is published:
 
 ```sh
 bun add exact-emoji

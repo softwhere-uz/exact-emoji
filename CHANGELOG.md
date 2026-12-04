@@ -4,7 +4,17 @@ All notable changes to this package are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-05
+
+The first npm release. Verified with the example on Exact `f7788c9e6` (2026-12-04), with no change to the package:
+
+- iOS: run on an iPhone 12 (iOS 27.2.1): picks, a tone, search, and recents and the tone kept across a relaunch.
+- Android: run on an API 35 emulator (x86_64), driven by hand: a pick, a tone, and recents and the tone kept across a relaunch.
+- Web: `bun exact.mjs verify` clean, 11 of 11 tests. Linux: 11 of 11 tests headless.
+- macOS and Windows: not built, not run.
+- `bun test`: 16 pass.
+
+The README gained screenshots from iPhone, Android, the web and Linux.
 
 ### Added
 
